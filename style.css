@@ -1,0 +1,42 @@
+/* جاوبها إذا بتقدر! — the prototype's look (warm beige, brown, olive green, gold), as a full responsive page */
+html, body { margin: 0; min-height: 100%; background: #cdb894; }
+body { display: flex; justify-content: center; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+#g17 { width: 100%; max-width: 620px; background: #dfceb0; color: #493729; border-radius: 22px; padding: 16px; font-family: Tahoma, "Segoe UI", sans-serif; font-size: 16px; position: relative; overflow: hidden; min-height: calc(100dvh - 20px); box-shadow: 0 2px 0 #ae946d; }
+@media (min-width: 700px) { #g17 { padding: 22px 26px; margin-block: 12px; min-height: 0; } }
+#g17 * { box-sizing: border-box; }
+#g17 button, #g17 input, #g17 select, #g17 textarea { font: inherit; color: inherit; background: #f8eed8; border: 2px solid #ae946d; border-radius: 11px; padding: 11px; }
+#g17 button { cursor: pointer; box-shadow: 0 3px #ae946d; }
+#g17 button:active { transform: translateY(2px); box-shadow: none; }
+#g17 button:disabled { cursor: default; opacity: .75; }
+#g17 button:focus-visible, #g17 input:focus-visible, #g17 select:focus-visible { outline: 3px solid #50694c; outline-offset: 2px; }
+#g17 .green { background: #50694c; color: white; border-color: #354b34; }
+#g17 .danger { background: #b4513f; color: white; border-color: #7e3427; }
+#g17 .paper { background: #f8eed8; border: 2px solid #b49c77; border-radius: 16px; padding: 13px; margin: 12px 0; text-align: center; }
+#g17 .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#g17 .stack { display: grid; gap: 12px; }
+#g17 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+#g17 .tile { height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+#g17 h1, #g17 h2 { color: #405d43; }
+#g17 h2 { font-size: 20px; }
+#g17 small { color: #816b50; font-size: 12px; }
+#g17 .round { width: 43px; height: 43px; border-radius: 50%; padding: 5px; flex: none; }
+#g17 .active { outline: 2px solid #50694c; background: #c7d4b5; }
+#g17 .tiny { font-size: 12px; padding: 5px 8px; }
+#g17 input, #g17 select { width: 100%; min-width: 0; }
+#g17 svg { max-width: 100%; vertical-align: middle; }
+#g17 .palette { display: flex; justify-content: space-between; margin: 8px 0 18px; }
+#g17 .palette button { width: 30px; height: 30px; border-radius: 50%; padding: 0; box-shadow: none; }
+#g17 .face { background: transparent; border: 0; padding: 1px; box-shadow: none; }
+#g17 .fly { position: absolute; z-index: 20; pointer-events: none; text-align: center; animation: fly17 4s ease-out forwards; }
+@keyframes fly17 { 0% { transform: translateY(0); } 30% { transform: translate(-6px, -35px); } 70% { transform: translate(6px, -80px); } 100% { transform: translateY(-125px); } }
+#g17 .flash { animation: flash17 .65s steps(1, end) infinite; }
+@keyframes flash17 { 50% { opacity: 0; } }
+#g17 .rank { position: absolute; left: 0; right: 0; height: 65px; display: flex; align-items: center; gap: 7px; background: #f8eed8; border-bottom: 1px solid #d3bf9b; transition: transform .65s ease; }
+#g17 .bot { font-size: 11px; color: #816b50; background: #ecddc0; border: 1px solid #c9b38d; border-radius: 999px; padding: 0 6px; margin-inline-start: 4px; white-space: nowrap; }
+#g17 .q-item { border-top: 1px solid #cbb48e; padding: 10px 0; text-align: right; }
+#g17 .help li { margin: 6px 0; text-align: right; line-height: 1.7; }
+#g17 .help ol, #g17 .help ul { padding-inline-start: 22px; margin: 6px 0; }
+#g17 .sound-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid #d3bf9b; text-align: right; }
+#g17 .note { font-size: 13px; color: #6d5a42; background: #ecddc0; border-radius: 10px; padding: 8px 10px; margin: 8px 0; text-align: right; line-height: 1.7; }
+#g17 .err { color: #b4513f; }
+@media (prefers-reduced-motion: reduce) { #g17 .fly, #g17 .flash { animation: none; } #g17 .rank { transition: none; } }
