@@ -39,4 +39,7 @@ body { display: flex; justify-content: center; padding: max(10px, env(safe-area-
 #g17 .sound-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid #d3bf9b; text-align: right; }
 #g17 .note { font-size: 13px; color: #6d5a42; background: #ecddc0; border-radius: 10px; padding: 8px 10px; margin: 8px 0; text-align: right; line-height: 1.7; }
 #g17 .err { color: #b4513f; }
+#g17 .qr17 { background: #fff; border: 2px solid #b49c77; border-radius: 14px; padding: 8px; display: inline-block; margin: 8px 0 4px; }
+#g17 .qr17 svg { width: min(240px, 62vw); height: auto; display: block; }
+#g17 .code17 { font-size: 40px; font-weight: bold; letter-spacing: 8px; direction: ltr; color: #405d43; line-height: 1.2; }
 @media (prefers-reduced-motion: reduce) { #g17 .fly, #g17 .flash { animation: none; } #g17 .rank { transition: none; } }
