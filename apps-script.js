@@ -7,8 +7,8 @@
  *   2) In the browser (index.html loads it): the same rules for the clock on each phone, and for
  *      "this device only" mode when config.js has no server link yet.
  *
- * Set-up: see SETUP.md. The admin password is NOT written in this file: it goes in
- * Apps Script → Project Settings → Script properties → ADMIN_PASSWORD.
+ * Set-up: see SETUP.md. The admin's password is not written in this file (only its SHA-256
+ * fingerprint); to change the admin, set Script properties ADMIN_USERNAME and ADMIN_PASSWORD.
  *
  * A question is [question, choice 1, choice 2, choice 3, index of the right choice (0-2)],
  * the same as in questions.js. A subject is { name, qs: [questions] }.
@@ -137,16 +137,47 @@ var Jawebha = (function () {
   }
 
   // ---- Requests ----
-  // env: { now(), password() -> admin password or "", getBank() -> { subjects, v }, putBank(subjects) -> v,
+  // env: { now(), password() -> admin password or "", adminUser() -> admin username or "", getBank() -> { subjects, v }, putBank(subjects) -> v,
   //        getLobby(code), putLobby(L), withLock(fn) }
   function handle(b, env) {
     try { return route(b || {}, env); }
     catch (e) { return { ok: false, error: String(e && e.message || e) }; }
   }
+  // The admin: the username and password set in Apps Script (Script properties ADMIN_USERNAME and
+  // ADMIN_PASSWORD), or else the built-in ones, kept here only as a SHA-256 fingerprint.
+  var ADMIN_USER = "عبدالرحمن";
+  var ADMIN_HASH = "60320e744e6a7d7babec87fed9ea3f6f6ceebbde6890d7a24d50ff4884366b07";   // sha256("<username>:<password>")
+  function sameName(a, b) { return String(a || "").replace(/\s+/g, "") === String(b || "").replace(/\s+/g, ""); }
   function requireAdmin(b, env) {
-    var pw = env.password();
-    if (!pw) throw new Error("لم تُضبط كلمة سر المشرف بعد (ADMIN_PASSWORD)");
-    if (String(b.password || "") !== pw) throw new Error("كلمة السر غير صحيحة");
+    var user = env.adminUser && env.adminUser() || ADMIN_USER, pw = env.password(), given = String(b.password || "");
+    var ok = sameName(b.username, user) && (pw ? given === pw : sha256(user.replace(/\s+/g, "") + ":" + given) === ADMIN_HASH);
+    if (!ok) throw new Error("اسم المستخدم أو كلمة السر غير صحيحة");
+  }
+  function sha256(s) {   // plain SHA-256 of a UTF-8 string, hex (works the same in Apps Script and the browser)
+    var K = [], H = [], n = 2, i, j;
+    for (var found = 0; found < 64; n++) {
+      var prime = true; for (j = 2; j * j <= n; j++) if (n % j === 0) { prime = false; break; }
+      if (!prime) continue;
+      if (found < 8) H[found] = (Math.pow(n, 1 / 2) * 4294967296) | 0;
+      K[found++] = (Math.pow(n, 1 / 3) * 4294967296) | 0;
+    }
+    var bytes = unescape(encodeURIComponent(s)), l = bytes.length, w = [];
+    for (i = 0; i < l; i++) w[i >> 2] |= bytes.charCodeAt(i) << (24 - (i % 4) * 8);
+    w[l >> 2] |= 0x80 << (24 - (l % 4) * 8);
+    w[((l + 8) >> 6 << 4) + 15] = l * 8;
+    var W = [];
+    for (j = 0; j < w.length; j += 16) {
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        if (i < 16) W[i] = w[j + i] | 0;
+        else { var x = W[i - 15], y = W[i - 2]; W[i] = (((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ (x >>> 3)) + W[i - 7] + ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ (y >>> 10)) + W[i - 16]) | 0; }
+        var t1 = (h + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) | 0;
+        var t2 = (((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H = [H[0] + a, H[1] + b, H[2] + c, H[3] + d, H[4] + e, H[5] + f, H[6] + g, H[7] + h].map(function (v) { return v | 0; });
+    }
+    return H.map(function (v) { return ("00000000" + (v >>> 0).toString(16)).slice(-8); }).join("");
   }
   function lobbyOrFail(env, code) {
     var L = env.getLobby(clean(code, 8).toUpperCase());
@@ -299,7 +330,7 @@ var Jawebha = (function () {
     throw new Error("طلب غير معروف");
   }
 
-  return { handle: handle, advance: advance, phase: phase, cleanBank: cleanBank, randomId: randomId, FEEDBACK_MS: FEEDBACK_MS, REVEAL_MS: REVEAL_MS };
+  return { sha256: sha256, handle: handle, advance: advance, phase: phase, cleanBank: cleanBank, randomId: randomId, FEEDBACK_MS: FEEDBACK_MS, REVEAL_MS: REVEAL_MS };
 })();
 
 
@@ -316,8 +347,6 @@ function setup() {
   var sh = ss.getSheetByName(SHEET) || ss.insertSheet(SHEET);
   if (sh.getLastRow() === 0) sh.appendRow(COLS);
   sh.setFrozenRows(1); sh.setRightToLeft(true);
-  if (!PropertiesService.getScriptProperties().getProperty("ADMIN_PASSWORD"))
-    Logger.log("Now add ADMIN_PASSWORD in Project Settings → Script properties.");
 }
 
 function doGet() { return json_({ ok: true, app: "jawebha" }); }
@@ -340,6 +369,7 @@ function gasEnv_() {
   return {
     now: function () { return Date.now(); },
     password: function () { return props.getProperty("ADMIN_PASSWORD") || ""; },
+    adminUser: function () { return props.getProperty("ADMIN_USERNAME") || ""; },
     getBank: function () {
       var v = version(), hit = cache.get("bank:" + v);
       if (hit) return { subjects: JSON.parse(hit), v: v };

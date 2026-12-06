@@ -28,7 +28,8 @@ function persist() {
 // ---------- who is playing: a guest (name only) or the admin (password) ----------
 const API = (window.JAWEBHA_API || '').trim();   // config.js; empty = everything stays in this browser
 const store = { get: (s, k) => { try { return s.getItem(k) || ''; } catch (e) { return ''; } }, set: (s, k, v) => { try { v ? s.setItem(k, v) : s.removeItem(k); } catch (e) { /* ignore */ } } };
-let adminPw = store.get(localStorage, 'jawebha:admin');
+let adminPw = store.get(localStorage, 'jawebha:admin'), adminUser = store.get(localStorage, 'jawebha:adminuser');
+if (!adminUser) adminPw = '';   // an admin login from before usernames: log in again
 const isAdmin = () => !!adminPw;
 const loggedIn = () => isAdmin() || guest;
 const ADMIN_PAGES = ['manage', 'newsub', 'editor', 'rename'];
@@ -98,7 +99,7 @@ function render() {
   if (ADMIN_PAGES.includes(page) && !isAdmin()) page = 'home';
   if (page !== 'login' && !loggedIn()) page = 'login';
   const S = subjects[subject] || { name: '', qs: [] };
-  if (page === 'login') r.innerHTML = `<div class="paper" style="transform:rotate(-3deg);border:3px double #967b52;margin:22px 9px 26px"><h1 style="font-size:clamp(32px,8vw,44px);margin:8px">جاوبها<br>إذا بتقدر!</h1><small>تحدّي الذكاء والسرعة</small></div>${joinCode ? `<div class="note" style="text-align:center">اكتب اسمك وستدخل مباشرة إلى الغرفة <b dir="ltr">${esc(joinCode)}</b></div>` : ''}<div class="paper stack"><h2 style="margin:4px">ادخل كضيف</h2><input id="gname17" placeholder="اسمك (يظهر للاعبين)" value="${esc(name)}" maxlength="24" autocomplete="nickname" aria-label="اسمك"><small id="gerr17" class="err"></small>${b(joinCode ? 'ادخل الغرفة' : 'متابعة كضيف', 'guest', 'green')}</div><div class="paper stack"><h2 style="margin:4px">دخول المشرف</h2><small>المشرف يضيف الأسئلة والأجوبة لكل اللاعبين.</small><input id="apw17" type="password" placeholder="كلمة السر" autocomplete="current-password" aria-label="كلمة سر المشرف"><small id="aerr17" class="err"></small>${b('دخول المشرف', 'adminlogin')}</div>${API ? '' : `<div class="note">وضع هذا الجهاز: لم يُضبط خادم اللعبة بعد (config.js)، فالأسئلة والغرف تعمل في هذا المتصفح فقط.${localEnv.password() ? '' : ' أول كلمة سر تكتبها في «دخول المشرف» تصبح كلمة سر المشرف على هذا المتصفح.'}</div>`}`;
+  if (page === 'login') r.innerHTML = `<div class="paper" style="transform:rotate(-3deg);border:3px double #967b52;margin:22px 9px 26px"><h1 style="font-size:clamp(32px,8vw,44px);margin:8px">جاوبها<br>إذا بتقدر!</h1><small>تحدّي الذكاء والسرعة</small></div>${joinCode ? `<div class="note" style="text-align:center">اكتب اسمك وستدخل مباشرة إلى الغرفة <b dir="ltr">${esc(joinCode)}</b></div>` : ''}<div class="paper stack"><h2 style="margin:4px">ادخل كضيف</h2><input id="gname17" placeholder="اسمك (يظهر للاعبين)" value="${esc(name)}" maxlength="24" autocomplete="nickname" aria-label="اسمك"><small id="gerr17" class="err"></small>${b(joinCode ? 'ادخل الغرفة' : 'متابعة كضيف', 'guest', 'green')}</div><div class="paper stack"><h2 style="margin:4px">دخول المشرف</h2><small>المشرف يضيف الأسئلة والأجوبة لكل اللاعبين.</small><input id="auser17" placeholder="اسم المستخدم" autocomplete="username" aria-label="اسم مستخدم المشرف"><input id="apw17" type="password" placeholder="كلمة السر" autocomplete="current-password" aria-label="كلمة سر المشرف"><small id="aerr17" class="err"></small>${b('دخول المشرف', 'adminlogin')}</div>${API ? '' : `<div class="note">وضع هذا الجهاز: لم يُضبط خادم اللعبة بعد (config.js)، فالأسئلة والغرف تعمل في هذا المتصفح فقط.</div>`}`;
 
   if (page === 'joincode') r.innerHTML = top('انضم إلى غرفة') + `<div class="paper stack"><h2>تحدٍّ مباشر مع أصحابك</h2><small>امسح رمز QR من شاشة المضيف بكاميرا هاتفك، أو اكتب رمز الغرفة:</small><input id="code17" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="• • • • •" style="text-align:center;letter-spacing:8px;font-size:26px;font-weight:bold;direction:ltr;text-transform:uppercase" aria-label="رمز الغرفة"><small id="error17" class="err"></small>${b('انضم', 'joinroom', 'green')}</div>${b('رجوع', 'home')}`;
   if (page === 'home') r.innerHTML = `<div class="row">${b(avatar(parts, colors, 34), 'avatar', 'round', 'aria-label="شخصيتي"')}<b>لعبة التحدّي</b>${b(gear(), 'settings', 'round', 'aria-label="الإعدادات"')}</div><div class="paper" style="transform:rotate(-3deg);border:3px double #967b52;margin:25px 9px 28px"><h1 style="font-size:clamp(32px,8vw,44px);margin:8px">جاوبها<br>إذا بتقدر!</h1><small>تحدّي الذكاء والسرعة</small></div><div class="grid">${subjects.map((s, i) => b(book() + `<b>${esc(s.name)}</b><small>${cards(s.qs.length)}</small>`, 'subject:' + i, 'tile')).join('')}${isAdmin() ? b('<span style="font-size:40px;color:#50694c">＋</span><b>إضافة مادة</b>', 'newsub', 'tile') : ''}</div><div class="stack" style="margin-top:17px">${b('إنشاء لعبة جديدة', 'avatar', 'green')}${b('انضم إلى غرفة', 'joincode')}${isAdmin() ? b('إدارة الأسئلة', 'manage') : ''}${b('تخصيص شخصيتي', 'avatar')}${b('طريقة اللعب', 'help')}</div><p style="text-align:center"><small>${isAdmin() ? 'دخلت كمشرف' : 'دخلت كضيف'}${name ? ' · ' + esc(name) : ''} · </small>${b('خروج', 'logout', 'tiny')}</p>`;
@@ -228,7 +229,8 @@ function exportCSV() {
 // ---------- talking to the server (apps-script.js); without one, the same rules run in this browser ----------
 const localEnv = {
   now: () => Date.now(),
-  password: () => store.get(localStorage, 'jawebha:localpw'),
+  password: () => '',          // the built-in admin (apps-script.js)
+  adminUser: () => '',
   getBank: () => ({ subjects, v: 0 }),
   putBank: () => 0,
   getLobby: code => { try { const t = localStorage.getItem('jawebha:L:' + code); return t ? JSON.parse(t) : null; } catch (e) { return null; } },
@@ -276,7 +278,7 @@ function pushBank() {
   setSync('جارٍ الحفظ على الخادم…');
   pushChain = pushChain.then(async () => {
     try {
-      const res = await api({ action: 'saveBank', password: adminPw, subjects, base: bankV });
+      const res = await api({ action: 'saveBank', username: adminUser, password: adminPw, subjects, base: bankV });
       bankV = res.v; persist(); setSync('✓ تم الحفظ على الخادم');
     } catch (e) {
       if (e.res && e.res.conflict) {
@@ -300,13 +302,12 @@ async function guestLogin(el) {
   else { page = 'home'; render(); }
 }
 async function adminLogin(el) {
-  const pw = r.querySelector('#apw17').value;
-  if (!pw) { r.querySelector('#aerr17').textContent = 'اكتب كلمة السر'; return; }
-  if (!API && !localEnv.password()) store.set(localStorage, 'jawebha:localpw', pw);
+  const user = r.querySelector('#auser17').value.trim(), pw = r.querySelector('#apw17').value;
+  if (!user || !pw) { r.querySelector('#aerr17').textContent = 'اكتب اسم المستخدم وكلمة السر'; return; }
   await busy(el, async () => {
-    await api({ action: 'login', password: pw });
-    adminPw = pw; store.set(localStorage, 'jawebha:admin', pw);
-    if (!name) name = 'المشرف';
+    await api({ action: 'login', username: user, password: pw });
+    adminPw = pw; adminUser = user; store.set(localStorage, 'jawebha:admin', pw); store.set(localStorage, 'jawebha:adminuser', user);
+    if (!name || name === 'المشرف') name = user;
     persist();
     if (API) { const bank = await loadBank(); if (bank && !bank.subjects.length) pushBank(); }   // first admin login: upload the built-in questions
     if (joinCode) await joinRoom(joinCode); else { page = 'home'; render(); }
@@ -314,7 +315,7 @@ async function adminLogin(el) {
 }
 function logout() {
   if (room) leaveRoom(false, '', true);
-  adminPw = ''; store.set(localStorage, 'jawebha:admin', ''); guest = false; persist();
+  adminPw = ''; adminUser = ''; store.set(localStorage, 'jawebha:admin', ''); store.set(localStorage, 'jawebha:adminuser', ''); guest = false; persist();
   page = 'login'; render();
 }
 
@@ -631,7 +632,7 @@ r.addEventListener('click', e => {
 });
 r.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
-  const go = { gname17: 'guest', apw17: 'adminlogin', code17: 'joinroom', msg17: 'comment' }[e.target.id];
+  const go = { gname17: 'guest', auser17: 'adminlogin', apw17: 'adminlogin', code17: 'joinroom', msg17: 'comment' }[e.target.id];
   if (go) { const btn = r.querySelector(`[data-a="${go}"]`); if (btn) btn.click(); }
 });
 r.addEventListener('input', e => { if (e.target.id === 'code17') e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });

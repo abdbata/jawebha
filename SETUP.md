@@ -9,11 +9,11 @@
 4. اختر الدالة `setup` من القائمة أعلى المحرر واضغط **Run (تشغيل)**.
    أول مرة: Review permissions ← حسابك ← Advanced ← Go to … (unsafe) ← Allow.
    تظهر ورقة `questions` في الجدول.
-5. **كلمة سر المشرف**: في Apps Script اضغط ⚙ **Project Settings** ← في الأسفل **Script properties** ← **Add script property**:
-   - Property: `ADMIN_PASSWORD`
-   - Value: كلمة السر التي تختارها
+5. **المشرف**: اسم المستخدم وكلمة السر المدمجان في اللعبة يعملان كما هما. لتغييرهما (اختياري): في Apps Script اضغط ⚙ **Project Settings** ← في الأسفل **Script properties** ← **Add script property**:
+   - `ADMIN_USERNAME`: اسم المستخدم الجديد
+   - `ADMIN_PASSWORD`: كلمة السر الجديدة
 
-   ثم **Save script properties**. (كلمة السر لا تُكتب في أي ملف من ملفات الموقع.)
+   ثم **Save script properties**. (هكذا لا تُكتب كلمة السر في أي ملف من ملفات الموقع.)
 6. **Deploy (نشر) ← New deployment ← ⚙ ← Web app**:
    - Execute as: **Me (أنا)**
    - Who has access: **Anyone (أي شخص)**
@@ -24,7 +24,7 @@
    window.JAWEBHA_API = "https://script.google.com/macros/s/…/exec";
    ```
    وارفع التعديل إلى GitHub.
-8. افتح اللعبة ← **دخول المشرف** بكلمة السر. أول دخول للمشرف يرفع الأسئلة الحالية إلى الجدول، ومن بعدها كل ما يحفظه المشرف يصل لكل اللاعبين.
+8. افتح اللعبة ← **دخول المشرف** باسم المستخدم وكلمة السر. أول دخول للمشرف يرفع الأسئلة الحالية إلى الجدول، ومن بعدها كل ما يحفظه المشرف يصل لكل اللاعبين.
 
 ## الأسئلة
 - من اللعبة: دخول المشرف ← «إدارة الأسئلة» (إضافة، تعديل، حذف، مواد، CSV).
@@ -35,8 +35,8 @@
 - **كم تبقى الغرفة؟** ٦ ساعات.
 - **أغلق اللاعب الصفحة أو أعاد تحميلها؟** يعود إلى الغرفة نفسها بنقاطه.
 - **غيّرت `apps-script.js` لاحقًا؟** الصقه من جديد ثم: Deploy ← Manage deployments ← ✎ ← Version: New version ← Deploy (يبقى الرابط نفسه).
-- **غيّرت كلمة السر؟** عدّلها في Script properties فقط.
+- **تغيير اسم المستخدم أو كلمة السر؟** في Script properties فقط (الخطوة ٥)، دون نشر جديد.
 
 ---
 
-**English summary.** Paste `apps-script.js` into the Apps Script of a new Google Sheet, run `setup`, add the Script property `ADMIN_PASSWORD`, deploy as a Web app (Execute as: Me, Who has access: Anyone) and put the `/exec` link in `config.js`. The first admin login uploads the current questions; after that the admin's edits reach every player, and live rooms work across phones. Without it the game runs in one browser only.
+**English summary.** Paste `apps-script.js` into the Apps Script of a new Google Sheet, run `setup`, optionally set Script properties `ADMIN_USERNAME` / `ADMIN_PASSWORD` (otherwise the built-in admin login is used), deploy as a Web app (Execute as: Me, Who has access: Anyone) and put the `/exec` link in `config.js`. The first admin login uploads the current questions; after that the admin's edits reach every player, and live rooms work across phones. Without it the game runs in one browser only.
